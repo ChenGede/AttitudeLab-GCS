@@ -1,0 +1,6 @@
+numpy>=1.26
+scipy>=1.10
+PyQt5>=5.15
+pyqtgraph>=0.13
+pymavlink>=2.4.40
+pyserial>=3.5

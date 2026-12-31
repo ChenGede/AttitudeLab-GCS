@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+results/
+UnityScene/
+*.exe
+~*.tmp
