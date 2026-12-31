@@ -17,7 +17,8 @@ from PyQt5.QtGui import QBrush, QColor, QFont
 from PyQt5.QtWidgets import (
     QAbstractItemView, QApplication, QCheckBox, QComboBox, QDoubleSpinBox,
     QFileDialog, QGroupBox, QHBoxLayout, QHeaderView, QLabel, QMainWindow,
-    QFrame, QMessageBox, QPushButton, QScrollArea, QSlider, QSplitter,
+    QDialog, QFrame, QMessageBox, QPushButton, QScrollArea, QSlider, QSplitter,
+    QTextBrowser,
     QStyle, QTableWidget,
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
@@ -94,6 +95,7 @@ class MainWindow(QMainWindow):
         self._play_timer.timeout.connect(self._on_play_tick)
 
         self._build_ui()
+        self._build_menu()
         self._apply_params_to_widgets(config.DEFAULTS)
         self._refresh_ports()
         self._sync_mode_widgets()
@@ -108,6 +110,58 @@ class MainWindow(QMainWindow):
     # =====================================================================
     #  UI 构建
     # =====================================================================
+
+    # =====================================================================
+    #  帮助菜单
+    # =====================================================================
+    def _build_menu(self) -> None:
+        menu = self.menuBar().addMenu("帮助(&H)")
+        act = menu.addAction("关于 AttitudeLab GCS")
+        act.triggered.connect(self._show_help)
+        act2 = menu.addAction("GitHub 开源地址")
+        act2.triggered.connect(
+            lambda: __import__("webbrowser").open(
+                "https://github.com/ChenGede/AttitudeLab-GCS"))
+
+    def _show_help(self) -> None:
+        dlg = QDialog(self)
+        dlg.setWindowTitle("关于 AttitudeLab GCS")
+        dlg.resize(640, 560)
+        lay = QVBoxLayout(dlg)
+        browser = QTextBrowser(dlg)
+        browser.setOpenExternalLinks(True)
+        browser.setHtml("""
+        <h2>AttitudeLab GCS</h2>
+        <p><b>姿态估计对比与滤波整定地面站</b></p>
+        <p>基于 Pixhawk 实机采集与日志回放的姿态估计对比及滤波参数在线整定地面站软件。
+        对同一份 IMU 数据并行运行加速度计解算、陀螺积分、互补滤波、6 状态卡尔曼滤波
+        （及可选自适应互补滤波），与 PX4 内部 EKF 参考姿态对比，实时计算 RMSE / MAE /
+        最大误差 / 噪声等指标，支持滤波参数在线整定与 A/B 冻结对比。</p>
+        <h3>功能</h3>
+        <ul>
+          <li><b>离线回放</b>：打开 .mat / .bin / .csv 数据，播放/暂停/拖动定位/倍速/循环</li>
+          <li><b>实机采集</b>：Pixhawk USB 串口 MAVLink 采集（ATTITUDE + HIGHRES_IMU 约 50 Hz），可录制 CSV</li>
+          <li><b>UDP/仿真</b>：监听 UDP 14550 接收 MAVLink 数据</li>
+          <li><b>HITL 仿真</b>：自研四旋翼动力学 + 虚拟传感器，真实飞控在环，遥控器操控飞行，
+              内置 3D 飞行场景（跟随/第一人称/自由/俯瞰视角）</li>
+          <li><b>参数整定</b>：互补滤波 τ、卡尔曼 q1/q2/r 在线调节，曲线与指标自动重算</li>
+          <li><b>姿态可视化</b>：人工地平仪、四旋翼三维姿态仿真窗口（含偏航）</li>
+          <li><b>导出</b>：指标 CSV、全部估计结果 CSV、曲线 PNG</li>
+        </ul>
+        <h3>开源地址</h3>
+        <p>本软件已在 GitHub 开源（MIT 许可证）：<br>
+        <a href="https://github.com/ChenGede/AttitudeLab-GCS">
+        https://github.com/ChenGede/AttitudeLab-GCS</a></p>
+        <h3>安全提示</h3>
+        <p>实机采集与 HITL 仿真仅限桌面静态/手转测试：不装桨、不上机架、不接动力电池，
+        USB 供电即可。HITL 解锁打杆仅驱动仿真模型。</p>
+        """)
+        lay.addWidget(browser)
+        btn = QPushButton("关闭", dlg)
+        btn.clicked.connect(dlg.accept)
+        lay.addWidget(btn)
+        dlg.exec_()
+
     def _build_ui(self) -> None:
         central = QWidget(self)
         self.setCentralWidget(central)
