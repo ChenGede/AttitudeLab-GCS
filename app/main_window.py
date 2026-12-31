@@ -148,6 +148,25 @@ class MainWindow(QMainWindow):
           <li><b>姿态可视化</b>：人工地平仪、四旋翼三维姿态仿真窗口（含偏航）</li>
           <li><b>导出</b>：指标 CSV、全部估计结果 CSV、曲线 PNG</li>
         </ul>
+        <h3>各使用方式对应的飞控机架</h3>
+        <table border="1" cellspacing="0" cellpadding="6">
+          <tr><th>使用方式</th><th>飞控机架</th><th>说明</th></tr>
+          <tr><td>离线回放</td><td>不需要飞控</td>
+              <td>直接打开 .mat / .bin / .csv 数据文件即可</td></tr>
+          <tr><td>实机采集（串口）</td><td>普通机架<br>SYS_AUTOSTART=4001<br>Generic Quadrotor X<br>SYS_HITL=0</td>
+              <td>使用板载 IMU 采集真实数据。切回命令：<br>
+              py -3 tools/fc_mode.py normal --port COM6</td></tr>
+          <tr><td>UDP/仿真</td><td>取决于数据来源</td>
+              <td>本软件只监听 UDP 14550 接收 MAVLink，不打开串口；
+              数据由外部仿真器/转发程序提供时按其要求设置飞控</td></tr>
+          <tr><td>HITL 仿真（自研）</td><td>HIL 机架<br>SYS_AUTOSTART=1001<br>HIL Quadcopter X<br>SYS_HITL=1</td>
+              <td>飞控使用仿真器喂入的虚拟传感器，电机输出驱动仿真模型。
+              切换命令：<br>py -3 tools/fc_mode.py hil --port COM6</td></tr>
+        </table>
+        <p>注意：不要单独只改 SYS_HITL，HIL 机架的启动脚本会在开机时改回，
+        必须同时切换机架（SYS_AUTOSTART）。切换机架不会清除遥控器与传感器校准。
+        恢复实机采集前务必切回普通机架并核对状态：
+        py -3 tools/fc_mode.py status</p>
         <h3>开源地址</h3>
         <p>本软件已在 GitHub 开源（MIT 许可证）：<br>
         <a href="https://github.com/ChenGede/AttitudeLab-GCS">
