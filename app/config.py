@@ -1,10 +1,15 @@
 """全局配置：参数默认值、颜色、标签。"""
 
+import sys
 from pathlib import Path
 
 APP_TITLE = "姿态估计对比与滤波整定地面站  AttitudeLab GCS"
 
-ROOT = Path(__file__).resolve().parent.parent
+# PyInstaller 打包后 __file__ 在临时解压目录，改用 exe 所在目录
+if getattr(sys, "frozen", False):
+    ROOT = Path(sys.executable).resolve().parent
+else:
+    ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 RESULTS_DIR = ROOT / "results"
 
